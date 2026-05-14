@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Oleksandr Avdeiev — Javelin Thrower</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --card: #161616;
+      --accent: #e8c84a;
+      --accent2: #ff5c35;
+      --text: #f0ece0;
+      --muted: #6b6660;
+      --line: #222;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 80px 60px 60px;
+      gap: 40px;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      right: -120px;
+      top: 50%;
+      transform: translateY(-50%) rotate(-15deg);
+      width: 700px;
+      height: 6px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.15;
+      pointer-events: none;
+    }
+
+    /* diagonal bg stripe */
+    .hero-bg-stripe {
+      position: absolute;
+      top: -10%;
+      right: -5%;
+      width: 55%;
+      height: 120%;
+      background: var(--surface);
+      clip-path: polygon(12% 0, 100% 0, 100% 100%, 0% 100%);
+      z-index: 0;
+    }
+
+    .hero-content { position: relative; z-index: 1; }
+
+    .hero-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: fadeUp 0.6s 0.2s ease forwards;
+    }
+
+    .hero-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 8vw, 8rem);
+      line-height: 0.92;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      opacity: 0;
+      animation: fadeUp 0.7s 0.35s ease forwards;
+    }
+
+    .hero-name span {
+      color: var(--accent);
+      display: block;
+    }
+
+    .hero-tagline {
+      margin-top: 24px;
+      font-size: 0.8rem;
+      line-height: 1.9;
+      color: var(--muted);
+      max-width: 360px;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.5s ease forwards;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 40px;
+      padding: 14px 28px;
+      background: var(--accent);
+      color: #0a0a0a;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.65s ease forwards;
+    }
+    .hero-cta:hover { background: #fff; transform: translateY(-2px); }
+    .hero-cta svg { transition: transform 0.2s; }
+    .hero-cta:hover svg { transform: translateX(4px); }
+
+    /* PB CARD in hero */
+    .hero-pb {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 50px 50px 50px 70px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.8s ease forwards;
+    }
+
+    .pb-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .pb-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 10vw, 11rem);
+      line-height: 1;
+      color: var(--text);
+      position: relative;
+    }
+
+    .pb-number::before {
+      content: 'PB';
+      position: absolute;
+      top: -24px;
+      left: 0;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: var(--accent2);
+      font-family: 'Space Mono', monospace;
+    }
+
+    .pb-unit {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.5rem;
+      color: var(--accent);
+      margin-left: 8px;
+    }
+
+    .pb-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 60px;
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.1em;
+      color: var(--text);
+    }
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ── SECTIONS ── */
+    section {
+      padding: 100px 60px;
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    .section-tag {
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 5rem);
+      line-height: 1;
+      margin-bottom: 48px;
+      color: var(--text);
+    }
+
+    /* ── STATS GRID ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+
+    .stat-card {
+      background: var(--card);
+      padding: 40px 32px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.25s;
+    }
+    .stat-card:hover { background: #1c1c1c; }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      height: 3px;
+      width: 0;
+      background: var(--accent);
+      transition: width 0.4s ease;
+    }
+    .stat-card:hover::before { width: 100%; }
+
+    .stat-value {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.2rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* ── ABOUT SECTION ── */
+    .about-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .about-text p {
+      font-size: 0.85rem;
+      line-height: 2;
+      color: #a09c90;
+      margin-bottom: 20px;
+    }
+
+    .about-text p strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .highlight-quote {
+      margin: 40px 0;
+      padding: 28px 32px;
+      border-left: 4px solid var(--accent);
+      background: var(--card);
+    }
+
+    .highlight-quote p {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      line-height: 1.6;
+      color: var(--text);
+      margin: 0 !important;
+    }
+
+    /* ── SPORT FACTS ── */
+    .facts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .fact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .fact-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      color: var(--muted);
+      min-width: 32px;
+    }
+
+    .fact-content {
+      flex: 1;
+    }
+
+    .fact-title {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .fact-detail {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .fact-badge {
+      background: var(--accent);
+      color: #0a0a0a;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* ── JAVELIN VISUAL ── */
+    .javelin-section {
+      padding: 80px 60px;
+      background: var(--surface);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .javelin-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .javelin-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 0;
+      position: relative;
+    }
+
+    .javelin-svg-wrap {
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .distance-labels {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 20px;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+
+    /* ── SCHOOL ── */
+    .school-card {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 32px;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 40px 44px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .school-card::after {
+      content: 'EDU';
+      position: absolute;
+      right: 30px; top: 24px;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 5rem;
+      color: var(--line);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .school-icon {
+      width: 64px;
+      height: 64px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      color: #0a0a0a;
+      flex-shrink: 0;
+    }
+
+    .school-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      color: var(--text);
+      letter-spacing: 0.05em;
+    }
+
+    .school-detail {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.8;
+      letter-spacing: 0.05em;
+    }
+
+    .school-detail strong { color: #7fcfff; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 40px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer p {
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    .footer-accent {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--line) 20%, var(--line) 80%, transparent);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ── TICKER ── */
+    .ticker-wrap {
+      overflow: hidden;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      padding: 14px 0;
+    }
+
+    .ticker-track {
+      display: flex;
+      white-space: nowrap;
+      animation: ticker 22s linear infinite;
+    }
+
+    .ticker-track span {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      padding: 0 40px;
+    }
+
+    .ticker-track span.accent { color: var(--accent); }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 18px 24px; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 80px 24px 40px; }
+      .hero-bg-stripe { display: none; }
+      .hero-pb { padding: 20px 0; }
+      section { padding: 60px 24px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .about-layout { grid-template-columns: 1fr; gap: 40px; }
+      footer { flex-direction: column; gap: 12px; padding: 30px 24px; }
+      .javelin-section { padding: 60px 24px; }
+      .school-card { grid-template-columns: 1fr; gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">O<span>.</span>Avdeiev</div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#stats">Stats</a></li>
+      <li><a href="#sport">Sport</a></li>
+      <li><a href="#school">School</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-bg-stripe"></div>
+
+    <div class="hero-content">
+      <div class="hero-eyebrow">Javelin Thrower · Slovakia</div>
+      <h1 class="hero-name">
+        Oleksandr<span>Avdeiev</span>
+      </h1>
+      <p class="hero-tagline">
+        16 years old. Training hard. Throwing far.<br/>
+        Competing in athletics — javelin throw — and always pushing the distance further.
+      </p>
+      <a href="#about" class="hero-cta">
+        Discover More
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 7h12M7 1l6 6-6 6" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+
+    <div class="hero-pb">
+      <div class="pb-label">Personal Best — Javelin</div>
+      <div class="pb-number">
+        40<span class="pb-unit">.07m</span>
+      </div>
+      <div class="pb-sub">Athletics · Junior · Slovakia</div>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker-track">
+      <span>Javelin Throw</span>
+      <span class="accent">◆</span>
+      <span>Personal Best 40.07m</span>
+      <span class="accent">◆</span>
+      <span>Oleksandr Avdeiev</span>
+      <span class="accent">◆</span>
+      <span>Athletics · Slovakia</span>
+      <span class="accent">◆</span>
+      <span>SSS Trieda SNP 104</span>
+      <span class="accent">◆</span>
+      <span>Age 16</span>
+      <span class="accent">◆</span>
+      <span>Javelin Throw</span>
+      <span class="accent">◆</span>
+      <span>Personal Best 40.07m</span>
+      <span class="accent">◆</span>
+      <span>Oleksandr Avdeiev</span>
+      <span class="accent">◆</span>
+      <span>Athletics · Slovakia</span>
+      <span class="accent">◆</span>
+      <span>SSS Trieda SNP 104</span>
+      <span class="accent">◆</span>
+      <span>Age 16</span>
+      <span class="accent">◆</span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div id="stats" style="padding: 0 0 2px 0; background: var(--bg);">
+    <div style="max-width:1300px; margin:0 auto; padding: 80px 60px 0;">
+      <div class="section-tag reveal">Numbers</div>
+      <div class="section-title reveal">By The Stats</div>
+    </div>
+    <div style="max-width:1300px; margin:0 auto; padding: 0 60px 80px;">
+      <div class="stats-grid reveal">
+        <div class="stat-card">
+          <div class="stat-value">40.07</div>
+          <div class="stat-label">Personal Best (m)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">16</div>
+          <div class="stat-label">Age (years)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">800g</div>
+          <div class="stat-label">Junior Javelin Weight</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">U18</div>
+          <div class="stat-label">Competition Category</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVELIN VISUAL -->
+  <div class="javelin-section" id="sport">
+    <div class="javelin-inner">
+      <div class="section-tag reveal">Athletics</div>
+      <div class="section-title reveal">The Throw</div>
+      <div class="javelin-visual reveal">
+        <div class="javelin-svg-wrap">
+          <svg viewBox="0 0 880 180" xmlns="http://www.w3.org/2000/svg" style="width:100%;overflow:visible">
+            <defs>
+              <linearGradient id="trackGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#1a1a1a"/>
+                <stop offset="100%" stop-color="#111"/>
+              </linearGradient>
+              <linearGradient id="javelinGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#c0a030"/>
+                <stop offset="40%" stop-color="#e8c84a"/>
+                <stop offset="100%" stop-color="#8a7020"/>
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+              </filter>
+            </defs>
+
+            <!-- Ground -->
+            <rect x="0" y="130" width="880" height="4" fill="#1e1e1e" rx="1"/>
+
+            <!-- Distance arc -->
+            <path d="M 60 130 Q 470 -30 860 130" fill="none" stroke="#2a2a2a" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+            <!-- Highlight arc (40.07m portion) -->
+            <path d="M 60 130 Q 470 -30 860 130" fill="none" stroke="#e8c84a" stroke-width="2"
+              stroke-dasharray="6 4" opacity="0.6"
+              style="stroke-dashoffset:0; animation: dashAnim 2s 1s ease forwards;"/>
+
+            <!-- Throw origin marker -->
+            <circle cx="60" cy="130" r="6" fill="#e8c84a"/>
+            <line x1="60" y1="110" x2="60" y2="144" stroke="#e8c84a" stroke-width="1.5"/>
+            <text x="60" y="162" text-anchor="middle" fill="#6b6660" font-family="Space Mono" font-size="9" letter-spacing="1">START</text>
+
+            <!-- Landing marker -->
+            <circle cx="860" cy="130" r="6" fill="#ff5c35"/>
+            <line x1="860" y1="110" x2="860" y2="144" stroke="#ff5c35" stroke-width="1.5"/>
+            <text x="860" y="162" text-anchor="middle" fill="#ff5c35" font-family="Space Mono" font-size="9" letter-spacing="1" font-weight="700">40.07m</text>
+
+            <!-- Javelin shape at peak -->
+            <g transform="translate(446, 38) rotate(-18)" filter="url(#glow)">
+              <!-- shaft -->
+              <rect x="-70" y="-3" width="140" height="6" fill="url(#javelinGrad)" rx="3"/>
+              <!-- tip -->
+              <polygon points="70,-4 70,4 90,0" fill="#e8c84a"/>
+              <!-- grip -->
+              <rect x="-12" y="-4" width="24" height="8" fill="#333" rx="2"/>
+              <rect x="-10" y="-4.5" width="4" height="9" fill="#444" rx="1"/>
+              <rect x="-4" y="-4.5" width="4" height="9" fill="#444" rx="1"/>
+              <rect x="2" y="-4.5" width="4" height="9" fill="#444" rx="1"/>
+            </g>
+
+            <!-- PB label above apex -->
+            <text x="446" y="20" text-anchor="middle" fill="#e8c84a" font-family="Bebas Neue, sans-serif" font-size="22" letter-spacing="3">PB</text>
+          </svg>
+          <div class="distance-labels">
+            <span>0m</span>
+            <span>10m</span>
+            <span>20m</span>
+            <span>30m</span>
+            <span style="color:var(--accent);font-weight:700">40.07m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="about-layout">
+      <div class="about-text">
+        <div class="section-tag reveal">About Me</div>
+        <div class="section-title reveal">Who I Am</div>
+
+        <div class="reveal">
+          <p>My name is <strong>Oleksandr Avdeiev</strong>. I'm 16 years old and I'm passionate about athletics — specifically <strong>javelin throw</strong>. I train consistently and compete with the goal of pushing my distances further every season.</p>
+          <p>My current <strong>personal best stands at 40.07 metres</strong> — a mark I'm proud of and determined to break. Every session at the track is a step toward that next milestone.</p>
+        </div>
+
+        <div class="highlight-quote reveal">
+          <p>"The javelin is an extension of the arm — every throw is a conversation between technique and power."</p>
+        </div>
+
+        <div class="reveal">
+          <p>I currently live and study in <strong>Košice, Slovakia</strong>, balancing my academic life with serious athletic training. Being a student-athlete means discipline, time management, and a strong drive to excel both in the classroom and on the field.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-tag reveal" style="opacity:0; margin-top: 80px;">Sport Details</div>
+        <div class="facts-list">
+          <div class="fact-item reveal">
+            <div class="fact-num">01</div>
+            <div class="fact-content">
+              <div class="fact-title">Discipline</div>
+              <div class="fact-detail">Javelin Throw — Track & Field Athletics. One of the oldest Olympic throwing events, demanding a combination of speed, coordination, and explosive power.</div>
+            </div>
+          </div>
+          <div class="fact-item reveal">
+            <div class="fact-num">02</div>
+            <div class="fact-content">
+              <div class="fact-title">Personal Best</div>
+              <div class="fact-detail">40.07 metres — achieved during competition. A strong result for a U18 junior athlete and a solid foundation to build on.</div>
+            </div>
+            <div class="fact-badge">PB</div>
+          </div>
+          <div class="fact-item reveal">
+            <div class="fact-num">03</div>
+            <div class="fact-content">
+              <div class="fact-title">Category</div>
+              <div class="fact-detail">Under 18 (U18) junior athletics. Competing in this age group with the junior 800g javelin specification.</div>
+            </div>
+          </div>
+          <div class="fact-item reveal">
+            <div class="fact-num">04</div>
+            <div class="fact-content">
+              <div class="fact-title">Location</div>
+              <div class="fact-detail">Training and competing in Slovakia. Based in Košice, one of Slovakia's major athletic hubs.</div>
+            </div>
+          </div>
+          <div class="fact-item reveal">
+            <div class="fact-num">05</div>
+            <div class="fact-content">
+              <div class="fact-title">Goals</div>
+              <div class="fact-detail">Break the 40m barrier consistently, qualify for national junior championships, and continue developing technique under professional coaching.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SCHOOL -->
+  <section id="school">
+    <div class="section-tag reveal">Education</div>
+    <div class="section-title reveal">My School</div>
+
+    <div class="school-card reveal">
+      <div class="school-icon">SK</div>
+      <div>
+        <div class="school-name">SSS Trieda SNP 104</div>
+        <div class="school-detail">
+          <strong>Stredná športová škola</strong> — Sports Middle School<br/>
+          Trieda SNP 104, Košice, Slovakia<br/>
+          A school where academics and athletic development go hand in hand.<br/>
+          Training alongside other dedicated young athletes every day.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 · Oleksandr Avdeiev · Košice, Slovakia</p>
+    <div class="footer-accent">40.07m — and counting</div>
+    <p>Athletics · Javelin Throw · U18</p>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    reveals.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
